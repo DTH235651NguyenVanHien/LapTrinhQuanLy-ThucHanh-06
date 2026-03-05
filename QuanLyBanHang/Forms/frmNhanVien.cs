@@ -1,0 +1,297 @@
+﻿using BCrypt.Net;
+using ClosedXML.Excel;
+using QuanLyBanHang.Data;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Data;
+using System.Drawing;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+using BC = BCrypt.Net.BCrypt;
+
+namespace QuanLyBanHang.Forms
+{
+    public partial class frmNhanVien : Form
+    {
+        QLBHDbContext context = new QLBHDbContext();
+        bool xuLyThem = false;
+        int id;
+
+        public frmNhanVien()
+        {
+            InitializeComponent();
+        }
+
+        private void BatTatChucNang(bool giaTri)
+        {
+            btnLuu.Enabled = giaTri;
+            btnHuyBo.Enabled = giaTri;
+            txtHoTen.Enabled = giaTri;
+            txtDienThoai.Enabled = giaTri;
+            txtDiaChi.Enabled = giaTri;
+            txtTenDangNhap.Enabled = giaTri;
+            txtMatKhau.Enabled = giaTri;
+            cboQuyenHan.Enabled = giaTri;
+
+            btnThem.Enabled = !giaTri;
+            btnSua.Enabled = !giaTri;
+            btnXoa.Enabled = !giaTri;
+            btnTimKiem.Enabled = !giaTri;
+            btnNhap.Enabled = !giaTri;
+            btnXuat.Enabled = !giaTri;
+        }
+
+        private void frmNhanVien_Load(object sender, EventArgs e)
+        {
+            BatTatChucNang(false);
+            //dataGridView.AutoGenerateColumns = false;
+
+            List<NhanVien> nv = new List<NhanVien>();
+            nv = context.NhanVien.ToList();
+
+            BindingSource bindingSource = new BindingSource();
+            bindingSource.DataSource = nv;
+
+            txtHoTen.DataBindings.Clear();
+            txtHoTen.DataBindings.Add("Text", bindingSource, "HoVaTen", false, DataSourceUpdateMode.Never);
+
+            txtDienThoai.DataBindings.Clear();
+            txtDienThoai.DataBindings.Add("Text", bindingSource, "DienThoai", false, DataSourceUpdateMode.Never);
+
+            txtDiaChi.DataBindings.Clear();
+            txtDiaChi.DataBindings.Add("Text", bindingSource, "DiaChi", false, DataSourceUpdateMode.Never);
+
+            txtTenDangNhap.DataBindings.Clear();
+            txtTenDangNhap.DataBindings.Add("Text", bindingSource, "TenDangNhap", false, DataSourceUpdateMode.Never);
+
+            txtMatKhau.DataBindings.Clear();
+            txtMatKhau.DataBindings.Add("Text", bindingSource, "MatKhau", false, DataSourceUpdateMode.Never);
+
+            cboQuyenHan.DataBindings.Clear();
+            cboQuyenHan.DataBindings.Add("SelectedIndex", bindingSource, "QuyenHan", false, DataSourceUpdateMode.Never);
+
+            dataGridView.DataSource = bindingSource;
+        }
+
+        private void btnThem_Click(object sender, EventArgs e)
+        {
+            xuLyThem = true;
+            BatTatChucNang(true);
+            txtHoTen.Clear();
+            txtDienThoai.Clear();
+            txtDiaChi.Clear();
+            txtTenDangNhap.Clear();
+            txtMatKhau.Clear();
+            cboQuyenHan.Text = "";
+        }
+
+        private void btnSua_Click(object sender, EventArgs e)
+        {
+            xuLyThem = false;
+            BatTatChucNang(true);
+            id = Convert.ToInt32(dataGridView.CurrentRow.Cells["ID"].Value.ToString());
+        }
+
+        private void btnXoa_Click(object sender, EventArgs e)
+        {
+            if (MessageBox.Show("Xác nhận xóa nhân viên " + txtHoTen.Text + "?", "Xóa", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+            {
+                id = Convert.ToInt32(dataGridView.CurrentRow.Cells["ID"].Value.ToString());
+                NhanVien nv = context.NhanVien.Find(id);
+                if (nv != null)
+                {
+                    context.NhanVien.Remove(nv);
+                }
+                context.SaveChanges();
+                frmNhanVien_Load(sender, e);
+            }
+        }
+
+        private void btnHuyBo_Click(object sender, EventArgs e)
+        {
+            frmNhanVien_Load(sender, e);
+        }
+
+        private void btnLuu_Click(object sender, EventArgs e)
+        {
+            if (string.IsNullOrWhiteSpace(txtHoTen.Text))
+                MessageBox.Show("Vui lòng nhập họ và tên nhân viên?", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            else if (string.IsNullOrWhiteSpace(txtTenDangNhap.Text))
+                MessageBox.Show("Vui lòng nhập tên đăng nhập?", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            else if (string.IsNullOrWhiteSpace(cboQuyenHan.Text))
+                MessageBox.Show("Vui lòng chọn quyền hạn cho nhân viên?", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            else
+            {
+                if (xuLyThem)
+                {
+                    if (string.IsNullOrWhiteSpace(txtMatKhau.Text))
+                    {
+                        MessageBox.Show("Vui lòng nhập mật khẩu?", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    }
+                    else
+                    {
+                        NhanVien nv = new NhanVien();
+                        nv.HoVaTen = txtHoTen.Text;
+                        nv.DienThoai = txtDienThoai.Text;
+                        nv.DiaChi = txtDiaChi.Text;
+                        nv.TenDangNhap = txtTenDangNhap.Text;
+                        nv.MatKhau = BC.HashPassword(txtMatKhau.Text);
+                        nv.QuyenHan = cboQuyenHan.SelectedIndex == 0 ? true : false;
+                        nv.QuyenHan = true;
+                        context.NhanVien.Add(nv);
+
+                        context.SaveChanges();
+                    }
+                }
+                else
+                {
+                    NhanVien nv = context.NhanVien.Find(id);
+                    if (nv != null)
+                    {
+                        nv.HoVaTen = txtHoTen.Text;
+                        nv.DienThoai = txtDienThoai.Text;
+                        nv.DiaChi = txtDiaChi.Text;
+                        nv.TenDangNhap = txtTenDangNhap.Text;
+                        nv.QuyenHan = cboQuyenHan.SelectedIndex == 0 ? true : false;
+                        context.SaveChanges();
+                        if (string.IsNullOrWhiteSpace(txtMatKhau.Text))
+                        {
+                            context.Entry(nv).Property(x => x.MatKhau).IsModified = false;
+                        }
+                        else
+                        {
+                            nv.MatKhau = BC.HashPassword(txtMatKhau.Text);
+                        }
+                        context.SaveChanges();
+                    }
+
+                }
+                frmNhanVien_Load(sender, e);
+            }
+        }
+
+        private void btnNhap_Click(object sender, EventArgs e)
+        {
+            OpenFileDialog ofd = new OpenFileDialog();
+            ofd.Title = "Nhập dữ liệu từ tập tin excel";
+            ofd.Filter = "Tập tin excel|*.xls;*xlsx";
+            ofd.Multiselect = false;
+
+            if (ofd.ShowDialog() == DialogResult.OK)
+            {
+                try
+                {
+                    DataTable table = new DataTable();
+                    using (XLWorkbook workbook = new XLWorkbook(ofd.FileName))
+                    {
+                        IXLWorksheet worksheet = workbook.Worksheet(1);
+                        bool firstRow = true;
+                        string readRange = "1:1";
+                        foreach (IXLRow row in worksheet.RowsUsed())
+                        {
+                            if (firstRow)
+                            {
+                                readRange = string.Format("{0}:{1}", 1, row.LastCellUsed().Address.ColumnNumber);
+                                foreach (IXLCell cell in row.Cells(readRange))
+                                {
+                                    table.Columns.Add(cell.Value.ToString());
+                                }
+                                firstRow = false;
+                            }
+                            else
+                            {
+                                table.Rows.Add();
+                                int cellIndex = 0;
+                                foreach (IXLCell cell in row.Cells(readRange))
+                                {
+                                    table.Rows[table.Rows.Count - 1][cellIndex] = cell.Value.ToString();
+                                    cellIndex++;
+                                }
+                            }
+                        }
+
+                        if (table.Rows.Count > 0)
+                        {
+                            foreach (DataRow r in table.Rows)
+                            {
+                                NhanVien nv = new NhanVien();
+                                nv.HoVaTen = r["HoVaTen"].ToString();
+                                nv.DienThoai = r["DienThoai"].ToString();
+                                nv.DiaChi = r["DiaChi"].ToString();
+                                nv.TenDangNhap = r["TenDangNhap"].ToString();
+                                nv.MatKhau = BC.HashPassword(r["MatKhau"].ToString());
+                                nv.QuyenHan = r["QuyenHan"].ToString() == "Quản lý" ? true : false;
+                                context.NhanVien.Add(nv);
+                            }
+                            context.SaveChanges();
+
+                            MessageBox.Show("Da nhap thanh cong " + table.Rows.Count + " dong.", "Thanh cong", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                            frmNhanVien_Load(sender, e);
+                        }
+                        if (firstRow)
+                        {
+                            MessageBox.Show("Tap tin Excel rong", "Loi", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
+                        }
+
+                    }
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(ex.Message, "Loi", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
+                }
+            }
+        }
+
+        private void btnXuat_Click(object sender, EventArgs e)
+        {
+            SaveFileDialog sfd = new SaveFileDialog();
+            sfd.Title = "Xuat du lieu ra tap tin Excel";
+            sfd.Filter = "Tap tin excel|*.xls;*.xlsx";
+            sfd.FileName = "NhanVien" + DateTime.Now.ToShortDateString().Replace("/", "_") + ".xlsx";
+
+            if (sfd.ShowDialog() == DialogResult.OK)
+            {
+                try
+                {
+                    DataTable table = new DataTable();
+
+                    table.Columns.AddRange(new DataColumn[7]
+                    {
+                        new DataColumn("ID", typeof(int)),
+                        new DataColumn("HoVaTen", typeof(string)),
+                        new DataColumn("DienThoai", typeof(string)),
+                        new DataColumn("DiaChi", typeof(string)),
+                        new DataColumn("TenDangNhap", typeof(string)),
+                        new DataColumn("MatKhau", typeof (string)),
+                        new DataColumn("QuyenHan", typeof(string)),
+                    });
+
+                    var nhanVien = context.NhanVien.ToList();
+                    if (nhanVien != null)
+                    {
+                        foreach (var n in nhanVien)
+                        {
+                            table.Rows.Add(n.ID, n.HoVaTen, n.DienThoai, n.DiaChi, n.TenDangNhap, "", n.QuyenHan == true ? "Quản lý" : "Nhân viên");
+                        }
+                    }
+
+                    using (XLWorkbook wb = new XLWorkbook())
+                    {
+                        var sheet = wb.Worksheets.Add(table, "NhanVien");
+                        sheet.Columns().AdjustToContents();
+                        wb.SaveAs(sfd.FileName);
+
+                        MessageBox.Show("Da xuat du lieu ra tap tin Excel thanh cong", "Thanh cong", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(ex.Message, "Loi", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
+                }
+            }
+        }
+    }
+}
