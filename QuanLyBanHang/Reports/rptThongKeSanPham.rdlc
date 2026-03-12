@@ -22,7 +22,7 @@
         <Top>0cm</Top>
         <Left>0cm</Left>
         <Height>0.6cm</Height>
-        <Width>16.51cm</Width>
+        <Width>18.36995cm</Width>
         <Style>
           <Border>
             <Style>None</Style>
@@ -40,7 +40,7 @@
           <Paragraph>
             <TextRuns>
               <TextRun>
-                <Value />
+                <Value>= "Ngày lập: " &amp; Today()</Value>
                 <Style />
               </TextRun>
             </TextRuns>
@@ -48,10 +48,10 @@
           </Paragraph>
         </Paragraphs>
         <rd:DefaultName>Textbox2</rd:DefaultName>
-        <Top>1.38589cm</Top>
-        <Left>3.21151cm</Left>
+        <Top>0.96256cm</Top>
+        <Left>14.01cm</Left>
         <Height>0.6cm</Height>
-        <Width>2.5cm</Width>
+        <Width>3.80969cm</Width>
         <ZIndex>1</ZIndex>
         <Style>
           <Border>
@@ -542,7 +542,6 @@
                         <PaddingBottom>2pt</PaddingBottom>
                       </Style>
                     </Textbox>
-                    <rd:Selected>true</rd:Selected>
                   </CellContents>
                 </TablixCell>
               </TablixCells>

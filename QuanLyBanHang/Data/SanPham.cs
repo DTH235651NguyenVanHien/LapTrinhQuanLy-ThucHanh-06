@@ -39,4 +39,18 @@ namespace QuanLyBanHang.Data
         public string? HinhAnh { get; set; }
         public string? MoTa { get; set; }
     }
+
+    [NotMapped]
+    public class DanhSachDoanhThu
+    {
+        public int ID { get; set; }
+        public int NhanVienID { get; set; }
+        public string NhanVien { get; set; }
+        public int KhachHangID { get; set; }
+        public string KhachHang { get; set; }
+        public int SanPhamID { get; set; }
+        public string SanPham { get; set; }
+        public int SoLuong { get; set; }
+        public int DonGia { get; set; }
+    }
 }
